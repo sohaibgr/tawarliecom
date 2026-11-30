@@ -4,13 +4,14 @@
 
 - **Framework:** TanStack Start v1 (React 19) — file-based routing, SSR, server functions.
 - **Build:** Vite 7 with Nitro's `vercel` preset. Output lands in `.vercel/output/`.
+  On Netlify (`NETLIFY=true`) the `netlify` preset is used instead; see `docs/DEPLOY.md`.
 - **Styling:** Tailwind CSS v4, CSS-first. Tokens live in `src/styles.css`; there is no
   `tailwind.config.js`.
 - **Data:** Supabase (Postgres + Row Level Security + Auth + Storage + Edge Functions).
   No other backend service.
 - **Server state:** TanStack Query. There is no separate API service: the browser talks
   to Supabase directly and RLS is the authorization boundary.
-- **Deployment:** Vercel, or any Node 20+ host that can run the Nitro SSR entry.
+- **Deployment:** Vercel, Netlify, or any Node 20+ host that can run the Nitro SSR entry.
 
 ## Request lifecycle
 

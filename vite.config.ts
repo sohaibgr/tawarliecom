@@ -10,6 +10,38 @@ import { readFileSync } from "node:fs";
 // latest release. Read here so package.json itself never reaches the browser.
 const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
+// Netlify sets NETLIFY=true during its builds. There the Netlify preset is used
+// (static files in `dist/`, the SSR function in `.netlify/functions-internal/`);
+// everywhere else the Vercel preset stays the default. Netlify's netlify.toml
+// headers never reach SSR pages, so the headers from vercel.json are repeated
+// here as route rules: Nitro adds them to every server response and writes them
+// to `dist/_headers` for static files. Keep the two lists in sync.
+const onNetlify = process.env.NETLIFY === "true";
+const privateHeaders = {
+  "X-Robots-Tag": "noindex, nofollow",
+  "Cache-Control": "private, no-store",
+};
+const netlifyRouteRules = {
+  "/**": {
+    headers: {
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "X-Frame-Options": "DENY",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Content-Security-Policy":
+        "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests",
+      "Cross-Origin-Opener-Policy": "same-origin",
+    },
+  },
+  "/sw.js": { headers: { "Cache-Control": "public, max-age=0, must-revalidate" } },
+  ...Object.fromEntries(
+    ["/admin", "/login", "/setup"].flatMap((p) => [
+      [p, { headers: privateHeaders }],
+      [`${p}/**`, { headers: privateHeaders }],
+    ]),
+  ),
+};
+
 // https://vite.dev/config/
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
@@ -17,7 +49,7 @@ export default defineConfig({
     tanstackStart({
       router: { entry: "router.tsx" },
     }),
-    nitro({ preset: "vercel" }),
+    nitro(onNetlify ? { preset: "netlify", routeRules: netlifyRouteRules } : { preset: "vercel" }),
     react(),
     tailwindcss(),
     tsconfigPaths(),

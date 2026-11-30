@@ -1,0 +1,8 @@
+# Netlify build. The Nitro Netlify preset (chosen in vite.config.ts when
+# NETLIFY=true) writes static files to `dist/` and the SSR function to
+# `.netlify/functions-internal/`, which Netlify picks up on its own.
+# Security headers come from the route rules in vite.config.ts, not from here,
+# because Netlify does not apply netlify.toml headers to SSR pages.
+[build]
+  command = "npm run build"
+  publish = "dist"

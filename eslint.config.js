@@ -17,6 +17,7 @@ export default tseslint.config(
       ".output",
       ".vinxi",
       ".vercel",
+      ".netlify",
       "node_modules",
       "coverage",
       "playwright-report",
