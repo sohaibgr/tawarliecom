@@ -4,7 +4,8 @@ Putting a shop online. Every step here is verified before it is written here.
 
 **Verified once, on Vercel.** The reference shop runs at
 https://openstore-dz.vercel.app, built from this repository with the steps below. A
-Netlify or VPS deployment has not been tried by anyone yet.
+Netlify build was fixed on 2026-11-30 (see "Netlify" below); a VPS deployment has not
+been tried by anyone yet.
 
 ## What gets built
 
@@ -20,7 +21,8 @@ This produces `.vercel/output/` using the Vercel Build Output API:
 └── functions/__server.func/index.mjs    the Nitro SSR entry
 ```
 
-That is a Node 20+ runtime. The same output works on Vercel, Netlify, or a VPS.
+That is a Node 20+ runtime. The same output works on Vercel or a VPS. On Netlify the
+build switches itself to Nitro's Netlify preset (see below).
 
 ## Vercel
 
@@ -103,7 +105,21 @@ logic is ever removed, the webhook is disabled **silently** and delivery updates
 stop arriving. It is load-bearing; leave it in place. See
 `docs/skills/yalidine-integration/references/webhooks-reference.md`.
 
-## Netlify or a VPS
+## Netlify
+
+Netlify sets `NETLIFY=true` during its builds, and `vite.config.ts` then uses Nitro's
+`netlify` preset instead of `vercel`. Static files go to `dist/`, the SSR function to
+`.netlify/functions-internal/`. `netlify.toml` sets the publish directory to `dist`, so
+nothing needs changing in the Netlify settings; a publish directory of `dist/client`
+fails the deploy with "Deploy directory 'dist/client' does not exist".
+
+Netlify does not apply `netlify.toml` headers to SSR pages, so the security headers from
+`vercel.json` are repeated as Nitro route rules in `vite.config.ts`. Change one list,
+change the other.
+
+Set the same environment variables as on Vercel in the Netlify project settings.
+
+## A VPS
 
 The build output is plain Node. On any Node 20+ host:
 

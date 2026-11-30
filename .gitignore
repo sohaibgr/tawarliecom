@@ -16,6 +16,7 @@ dist-ssr
 .vinxi
 .nitro
 .vercel
+.netlify/functions-internal
 *.local
 
 # Environment — never commit. `.env.example` is the published reference.
